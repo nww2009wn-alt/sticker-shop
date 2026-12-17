@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sticker-Shop</title>
+<style>
+:root{--bg:#fff7ef;--card:#fff;--ink:#2b2140;--mut:#7a6f8c;--acc:#ff5d8f;--acc2:#6c4cf1;--line:#eadff5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1528;--card:#271f38;--ink:#f5efff;--mut:#b3a8c9;--line:#3b3052;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1b1528;--card:#271f38;--ink:#f5efff;--mut:#b3a8c9;--line:#3b3052;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:22px 16px 8px;text-align:center}
+h1{margin:0;font-size:1.7rem;background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{margin:4px 0 0;color:var(--mut)}
+main{max-width:760px;margin:0 auto;padding:12px 16px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:14px;box-shadow:0 6px 20px rgba(108,76,241,.08)}
+.btn{border:0;border-radius:999px;padding:11px 18px;font:inherit;font-weight:600;cursor:pointer;background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff}
+.btn.sec{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input[type=text]{flex:1;min-width:140px;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+.stage{display:flex;justify-content:center;background:repeating-conic-gradient(var(--line) 0 25%,transparent 0 50%) 0 0/20px 20px;border-radius:14px;padding:12px;touch-action:pan-y}
+#page{position:relative;width:100%;max-width:420px;aspect-ratio:210/297;background:#fff;box-shadow:0 8px 28px rgba(0,0,0,.2);overflow:hidden;touch-action:none}
+.it{position:absolute;touch-action:none;cursor:grab;user-select:none}
+.it img{width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none}
+.it.sel{outline:2px dashed var(--acc2)}
+.h{position:absolute;width:26px;height:26px;border-radius:50%;background:var(--acc2);color:#fff;display:none;align-items:center;justify-content:center;font-size:14px;border:2px solid #fff;touch-action:none}
+.it.sel .h{display:flex}
+.h.rs{right:-13px;bottom:-13px;cursor:nwse-resize}.h.dl{left:-13px;top:-13px;background:var(--acc)}.h.rt{right:-13px;top:-13px}
+.hint{color:var(--mut);font-size:.9rem;margin:8px 2px 0}
+.ok{text-align:center;padding:30px 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.sub img{width:100%;border-radius:8px;border:1px solid var(--line);background:#fff}
+.sub b{display:block;margin-top:6px}.sub small{color:var(--mut)}
+.qrs{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+.qrs div{text-align:center}.qrs .q{background:#fff;padding:10px;border-radius:12px;display:inline-block}
+.hide{display:none!important}
+#printarea{display:none}
+@media print{body>*:not(#printarea){display:none!important}#printarea{display:block}#printarea img{width:100%;page-break-after:always;display:block}@page{size:A4;margin:0}}
+</style>
+</head>
+<body>
+<header><h1>✨ Sticker-Shop</h1><p id="sub">Gestalte deinen eigenen Stickerbogen</p></header>
+<main>
+<section id="kunde">
+ <div class="card">
+  <div class="row"><input type="text" id="name" placeholder="Dein Name (z. B. Lena, 8b)" maxlength="40"></div>
+  <div class="row" style="margin-top:10px"><label><input type="radio" name="fmt" value="a4" checked> DIN A4 (ganzes Blatt)</label><label><input type="radio" name="fmt" value="a5"> DIN A5 (halbes Blatt, längere Wartezeit)</label></div>
+  <div class="row" style="margin-top:10px">
+   <label class="btn" for="file">🖼️ Motiv hochladen</label>
+   <input type="file" id="file" accept="image/*" multiple hidden>
+   <button class="btn sec" id="clear">Alles leeren</button>
+  </div>
+  <div class="row" style="margin-top:10px"><input type="text" id="txt" placeholder="Text für den Sticker" maxlength="60"><input type="color" id="tcol" value="#2b2140" aria-label="Textfarbe"><button class="btn sec" id="addtxt">Text hinzufügen</button></div>
+  <p class="hint">Tippe auf ein Motiv, ziehe es auf der Seite, vergrößere es am blauen Punkt unten rechts und drehe es oben rechts. Rot = löschen.</p>
+ </div>
+ <div class="stage"><div id="page"></div></div>
+ <p class="hint" id="fmtinfo" style="text-align:center">DIN A4 · 210 × 297 mm</p>
+ <div class="card" style="margin-top:14px"><button class="btn" id="send" style="width:100%">Absenden 🚀</button><p class="hint" id="msg"></p></div>
+ <div class="card ok hide" id="done"><div style="font-size:3rem">🎉</div><h2>Danke!</h2><p>Dein Stickerbogen ist bei uns angekommen. Bezahle bei uns, dann drucken wir ihn aus.</p><button class="btn sec" id="again">Neuen Bogen gestalten</button></div>
+</section>
+
+<section id="admin" class="hide">
+ <div class="card">
+  <h2 style="margin-top:0">Bögen drucken</h2>
+  <p class="hint">Lade hier die Bilder hoch, die per Mail oder Chat bei euch angekommen sind, und drucke sie als A4-Seiten.</p>
+  <div class="row" style="margin-bottom:10px"><label class="btn sec" for="adm">📥 Bilder hinzufügen</label><input type="file" id="adm" accept="image/*" multiple hidden></div>
+  <div class="row"><button class="btn" id="printall">🖨️ Alle drucken (A4)</button><span id="count" class="hint"></span></div>
+  <p class="hint" id="amsg"></p>
+  <div class="grid" id="list"></div>
+ </div>
+ <div class="card">
+  <h2 style="margin-top:0">QR-Codes</h2>
+  <div class="row"><input type="text" id="base" aria-label="Seitenlink"></div>
+  <p class="hint">Falls der Link nicht stimmt, hier den Link dieser Seite einfügen. Der Admin-Code nur für euch behalten!</p>
+  <div class="qrs"><div><div class="q" id="qk"></div><p><b>Kunden</b><br><small>zum Gestalten</small></p></div><div><div class="q" id="qa"></div><p><b>Admin</b><br><small>nur für uns</small></p></div></div>
+ </div>
+</section>
+</main>
+<div id="printarea"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+/* EINSTELLUNG: Adresse eures Formular-Dienstes (z. B. https://formspree.io/f/xxxx). Leer lassen = Kunden teilen/speichern das Bild nur. */
+const CONFIG={endpoint:"",fileField:"attachment"};
+const $=s=>document.querySelector(s);
+const isAdmin=()=>location.hash==="#admin";
+let items=[],sel=null,W=1240,H=1754,mySheets=[],FMT="a4";
+const page=$("#page");
+
+function route(){
+  const a=isAdmin();
+  $("#kunde").classList.toggle("hide",a);$("#admin").classList.toggle("hide",!a);
+  $("#sub").textContent=a?"Admin-Bereich":"Gestalte deinen eigenen Stickerbogen";
+  if(a)initAdmin();
+}
+window.addEventListener("hashchange",route);
+
+/* ---------- Kunden ---------- */
+function mk(img,url){
+  const pw=page.clientWidth,ph=page.clientHeight,r=img.naturalWidth/img.naturalHeight;
+  let w=pw*0.35,h=w/r;if(h>ph*0.4){h=ph*0.4;w=h*r}
+  const o={img,url,x:(pw-w)/2+items.length*8,y:(ph-h)/2+items.length*8,w,h,rot:0};
+  const el=document.createElement("div");el.className="it";
+  el.innerHTML='<img alt="">'+'<span class="h dl">✕</span><span class="h rt">⟳</span><span class="h rs">⤡</span>';
+  el.querySelector("img").src=url;o.el=el;page.appendChild(el);items.push(o);place(o);select(o);
+
+  el.addEventListener("pointerdown",e=>{
+    if(e.target.closest(".h"))return;select(o);
+    const sx=e.clientX-o.x,sy=e.clientY-o.y;el.setPointerCapture(e.pointerId);
+    const mv=ev=>{o.x=ev.clientX-sx;o.y=ev.clientY-sy;place(o)};
+    const up=()=>{el.removeEventListener("pointermove",mv);el.removeEventListener("pointerup",up)};
+    el.addEventListener("pointermove",mv);el.addEventListener("pointerup",up);
+  });
+  const rs=el.querySelector(".rs");
+  rs.addEventListener("pointerdown",e=>{
+    e.stopPropagation();rs.setPointerCapture(e.pointerId);
+    const x0=e.clientX,w0=o.w,r0=o.w/o.h;
+    const mv=ev=>{const nw=Math.max(24,w0+(ev.clientX-x0));o.w=nw;o.h=nw/r0;place(o)};
+    const up=()=>{rs.removeEventListener("pointermove",mv);rs.removeEventListener("pointerup",up)};
+    rs.addEventListener("pointermove",mv);rs.addEventListener("pointerup",up);
+  });
+  el.querySelector(".dl").addEventListener("click",e=>{e.stopPropagation();el.remove();items=items.filter(i=>i!==o);sel=null});
+  el.querySelector(".rt").addEventListener("click",e=>{e.stopPropagation();o.rot=(o.rot+15)%360;place(o)});
+}
+function place(o){const s=o.el.style;s.left=o.x+"px";s.top=o.y+"px";s.width=o.w+"px";s.height=o.h+"px";s.transform="rotate("+o.rot+"deg)"}
+function select(o){sel=o;items.forEach(i=>i.el.classList.toggle("sel",i===o));page.appendChild(o.el)}
+page.addEventListener("pointerdown",e=>{if(e.target===page){sel=null;items.forEach(i=>i.el.classList.remove("sel"))}});
+
+$("#file").addEventListener("change",e=>{
+  [...e.target.files].forEach(f=>{
+    const url=URL.createObjectURL(f),img=new Image();
+    img.onload=()=>mk(img,url);img.src=url;
+  });e.target.value="";
+});
+function clearAll(){items.forEach(i=>i.el.remove());items=[];sel=null}
+$("#clear").onclick=clearAll;
+$("#again").onclick=()=>{clearAll();$("#done").classList.add("hide");$("#send").parentElement.classList.remove("hide");$("#name").value=""};
+
+async function render(){
+  const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+  x.fillStyle="#fff";x.fillRect(0,0,W,H);const k=W/page.clientWidth;
+  for(const o of items){
+    x.save();x.translate((o.x+o.w/2)*k,(o.y+o.h/2)*k);x.rotate(o.rot*Math.PI/180);
+    x.drawImage(o.img,-o.w*k/2,-o.h*k/2,o.w*k,o.h*k);x.restore();
+  }
+  return new Promise(r=>c.toBlob(r,"image/jpeg",0.92));
+}
+$("#send").onclick=async()=>{
+  const m=$("#msg"),btn=$("#send");
+  if(!items.length){m.textContent="Bitte lade zuerst mindestens ein Motiv hoch.";return}
+  btn.disabled=true;m.textContent="Wird gesendet …";
+  try{
+    const blob=await render();
+    if(CONFIG.endpoint){
+      const fd=new FormData();
+      fd.append("name",$("#name").value.trim()||"Ohne Name");fd.append("format",FMT.toUpperCase());fd.append("motive",items.length);
+      fd.append(CONFIG.fileField||"attachment",blob,"stickerbogen-"+FMT+".jpg");
+      const r=await fetch(CONFIG.endpoint,{method:"POST",body:fd,headers:{Accept:"application/json"}});
+      if(!r.ok)throw new Error("Server antwortet mit "+r.status);
+      m.textContent="";btn.parentElement.classList.add("hide");$("#done").classList.remove("hide");
+    }else await offline(blob);
+  }catch(err){m.textContent="Das hat nicht geklappt: "+(err&&err.message||"Fehler")+". Bitte versuche es nochmal."}
+  btn.disabled=false;
+};
+document.querySelectorAll('input[name=fmt]').forEach(r=>r.onchange=()=>{FMT=r.value;const a5=FMT==="a5";W=a5?874:1240;H=a5?1240:1754;page.style.aspectRatio=a5?"148/210":"210/297";$("#fmtinfo").textContent=a5?"DIN A5 · 148 × 210 mm":"DIN A4 · 210 × 297 mm";items.forEach(o=>{o.y=Math.min(o.y,Math.max(0,page.clientHeight-o.h));place(o)})});
+$("#addtxt").onclick=()=>{const t=$("#txt").value.trim();if(!t)return;const c=document.createElement("canvas"),x=c.getContext("2d"),f="bold 140px system-ui,Arial,sans-serif";x.font=f;c.width=Math.ceil(x.measureText(t).width)+40;c.height=200;x.font=f;x.fillStyle=$("#tcol").value;x.textBaseline="middle";x.fillText(t,20,100);const url=c.toDataURL("image/png"),img=new Image();img.onload=()=>mk(img,url);img.src=url;$("#txt").value=""};
+async function offline(blob){
+ const m=$("#msg"),f=new File([blob],"sticker-"+(($("#name").value.trim()||"bogen").replace(/[^\w-]+/g,"_"))+".jpg",{type:"image/jpeg"});
+ try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Stickerbogen"});m.textContent="Geteilt! Schicke das Bild an uns.";return}}catch(e){if(e&&e.name==="AbortError"){m.textContent="Abgebrochen.";return}}
+ try{const u=URL.createObjectURL(blob),l=document.createElement("a");l.href=u;l.download=f.name;document.body.appendChild(l);l.click();l.remove();m.textContent="Bild gespeichert. Bitte schicke es uns oder zeige es uns.";return}catch(e){}
+ m.textContent="Direktes Senden geht gerade nicht. Mache einen Screenshot der Seite und zeige ihn uns.";
+}
+/* ---------- Admin ---------- */
+let subs=[];
+function qr(el,text){el.innerHTML="";new QRCode(el,{text,width:150,height:150,correctLevel:QRCode.CorrectLevel.M})}
+function drawQR(){const b=$("#base").value.trim().split("#")[0];qr($("#qk"),b);qr($("#qa"),b+"#admin")}
+let adminInit=false;
+function initAdmin(){if(adminInit)return;adminInit=true;$("#base").value=location.href.split("#")[0];$("#base").oninput=drawQR;drawQR()}
+$("#adm").onchange=e=>{[...e.target.files].forEach(f=>subs.push({name:f.name,url:URL.createObjectURL(f)}));renderList();e.target.value=""};
+function renderList(){
+  const l=$("#list");l.innerHTML="";$("#count").textContent=subs.length+" Bögen";
+  subs.forEach((s,k)=>{
+    const d=document.createElement("div");d.className="sub";
+    const im=document.createElement("img");im.src=s.url;im.alt="";
+    const n=document.createElement("b");n.textContent=s.name;
+    const bt=document.createElement("button");bt.className="btn sec";bt.style.marginTop="6px";bt.textContent="Entfernen";
+    bt.onclick=()=>{subs.splice(k,1);renderList()};
+    d.append(im,n,bt);l.appendChild(d);
+  });
+}
+$("#printall").onclick=()=>{
+  const p=$("#printarea");p.innerHTML="";
+  subs.forEach(s=>{const i=new Image();i.onload=()=>{i.style.width=i.naturalWidth<1000?"148mm":"100%"};i.src=s.url;p.appendChild(i)});
+  setTimeout(()=>window.print(),500);
+};
+route();
+</script>
+</body>
+</html>
